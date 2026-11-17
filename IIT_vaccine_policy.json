@@ -1,0 +1,30 @@
+{
+    "university_policy": [
+        {
+            "validity_period": "within the past 10 years",
+            "intervals": "1-6 months",
+            "required_doses": 3,
+            "vaccine_name": "DTaP, TD, or Tdap",
+            "target_audience": "All Students"
+        },
+        {
+            "age_or_date_constraints": "born after 1957, after age 1",
+            "intervals": "1-month intervals (at least 28 days apart)",
+            "required_doses": 2,
+            "vaccine_name": "MMR (Measles, Mumps, Rubella)",
+            "target_audience": "All Students"
+        },
+        {
+            "age_or_date_constraints": "between ages 16 and 22 (on or after 16 years of age)",
+            "required_doses": 1,
+            "vaccine_name": "Meningococcal",
+            "target_audience": "All Students"
+        },
+        {
+            "target_audience": "International Students",
+            "vaccine_name": "TB Blood Test (QuantiFERON or T-SPOT)",
+            "required_doses": 1,
+            "age_or_date_constraints": "after July 21"
+        }
+    ]
+}

@@ -1,15 +1,16 @@
-import os
 from google import genai
 from google.genai import types
 import pathlib
 import json
+import os
 import re
 from datetime import datetime
 
-def _client():
-    api_key = os.environ.get("GEMINI_API_KEY")
+
+def _get_client():
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("Set GEMINI_API_KEY before running an audit.")
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     return genai.Client(api_key=api_key)
 
 
@@ -46,7 +47,12 @@ def print_final_report(result, filename):
     print("█" * 60 + "\n")
 
 
-def run_re_audit(original_pdf_path, supplement_pdf_path, policy_json_path, student_age):
+def run_re_audit(
+    original_pdf_path,
+    supplement_pdf_path,
+    policy_json_path,
+    student_age,
+):
     current_date = datetime.now().strftime("%Y-%m-%d")
 
     orig_path = pathlib.Path(original_pdf_path)
@@ -65,7 +71,10 @@ def run_re_audit(original_pdf_path, supplement_pdf_path, policy_json_path, stude
 
     AUXILIARY INFO:
     - Current System Date: {current_date}
-    - Student Age: {student_age} years old.
+    - Locally Calculated Student Age: {student_age} years old.
+    - Age was calculated locally from an explicitly labeled DOB field.
+      Do not infer or replace age using vaccination dates or other clues.
+    - PRIVACY: Do not include the date of birth or any personal identifier in the output JSON.
 
     CONTEXT:
     The student has submitted TWO documents for review:
@@ -101,10 +110,9 @@ def run_re_audit(original_pdf_path, supplement_pdf_path, policy_json_path, stude
 
     print(f"🚀 Re-auditing: Merging {orig_path.name} and {supp_path.name} | System Date: {current_date}")
 
-    response = None
     try:
-        response = _client().models.generate_content(
-            model=os.environ.get("GEMINI_MODEL", "gemini-3.1-pro-preview"),
+        response = _get_client().models.generate_content(
+            model="gemini-3.1-pro-preview",
             contents=[
                 types.Part.from_bytes(data=orig_path.read_bytes(), mime_type='application/pdf'),
                 types.Part.from_bytes(data=supp_path.read_bytes(), mime_type='application/pdf'),
@@ -126,17 +134,12 @@ def run_re_audit(original_pdf_path, supplement_pdf_path, policy_json_path, stude
 
     except Exception as e:
         print(f"❌ Error during reconciliation: {e}")
-        if hasattr(response, 'text'):
-            print("Raw output:", response.text)
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description="Review an original and supplementary authorized PDF.")
-    parser.add_argument("--original", required=True)
-    parser.add_argument("--supplement", required=True)
-    parser.add_argument("--policy", required=True)
-    parser.add_argument("--age", required=True, type=int)
-    args = parser.parse_args()
-    run_re_audit(args.original, args.supplement, args.policy, args.age)
-
+    run_re_audit(
+        original_pdf_path="Immunization_Records/Record4.pdf",
+        supplement_pdf_path="Immunization_Records/Supplementary_Materials4.pdf",
+        policy_json_path="Policy_Extraction/IIT_vaccine_policy.json",
+        student_age=32,
+    )

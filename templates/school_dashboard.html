@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}School Review Console | MedClear{% endblock %}
+
+{% block content %}
+<section class="portal-hero school-theme">
+    <div>
+        <div class="eyebrow">University Health Team</div>
+        <h1>Review the exceptions.<br>Let agents handle the paperwork.</h1>
+        <p class="hero-copy">A focused queue for AI-reviewed immunization cases and human decisions.</p>
+    </div>
+    <span class="demo-mode-label">Demo console · no staff login</span>
+</section>
+
+<section class="metric-grid">
+    <article><span>All cases</span><strong>{{ summary.total }}</strong></article>
+    <article><span>Awaiting review</span><strong>{{ summary.pending }}</strong></article>
+    <article><span>Follow-up requested</span><strong>{{ summary.follow_up }}</strong></article>
+    <article><span>Approved</span><strong>{{ summary.approved }}</strong></article>
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <span class="panel-kicker">Case queue</span>
+            <h2>Student submissions</h2>
+        </div>
+        <span class="meta-line">Newest records first</span>
+    </div>
+
+    {% if cases %}
+    <div class="queue-list">
+        <div class="queue-row queue-head">
+            <span>Case</span><span>Workflow</span><span>AI profile</span><span>School decision</span><span></span>
+        </div>
+        {% for case in cases %}
+        <div class="queue-row">
+            <strong>Record{{ case.record_id }}</strong>
+            <span>{{ case.status_label }}</span>
+            <span>{{ "Age " ~ case.age if case.profile_detection_status == "verified" else case.profile_detection_status | replace("_", " ") | title }}</span>
+            <span class="review-state review-{{ case.school_review_status }}">{{ case.school_review_label }}</span>
+            <a class="text-link" href="{{ url_for('school_case', record_id=case.record_id) }}">Review →</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty-state">No cases have been created yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

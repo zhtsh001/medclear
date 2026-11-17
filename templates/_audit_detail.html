@@ -1,0 +1,61 @@
+{% macro audit_detail(result, is_final=false) %}
+{% if result %}
+    <div class="summary-grid">
+        <div class="summary-card">
+            <span class="summary-label">AI compliance</span>
+            <strong class="{{ 'status-good' if result.is_compliant else 'status-bad' }}">
+                {{ "Compliant" if result.is_compliant else "Non-compliant" }}
+            </strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Confidence</span>
+            <strong>{{ result.confidence_score }}</strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Intake semester</span>
+            <strong>{{ result.inferred_intake_semester or "Unknown" }}</strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Document check</span>
+            <strong>{{ "Reviewed" if result.authenticity_check else "N/A" }}</strong>
+        </div>
+    </div>
+
+    <div class="review-note"><strong>Document authenticity:</strong> {{ result.authenticity_check }}</div>
+
+    <h3>{{ "Merged vaccination timeline" if is_final else "Extracted vaccination evidence" }}</h3>
+    {% set doses = result.all_doses_extracted if is_final else result.extracted_vaccinations %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Vaccine</th><th>Date</th>{% if is_final %}<th>Source</th>{% else %}<th>Result</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+                {% for item in doses or [] %}
+                <tr>
+                    <td>{{ item.vaccine }}</td>
+                    <td>{{ item.date or "-" }}</td>
+                    <td>{{ item.source_doc if is_final else (item.result or "-") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Exceptions and recommended action</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Requirement</th><th>Reason</th><th>Remedy</th></tr></thead>
+            <tbody>
+                {% for issue in result.issues or [] %}
+                <tr><td>{{ issue.vaccine }}</td><td>{{ issue.reason }}</td><td>{{ issue.remedy }}</td></tr>
+                {% else %}
+                <tr><td colspan="3">No exceptions identified.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="empty-state">No verified live audit result is available for this stage.</p>
+{% endif %}
+{% endmacro %}

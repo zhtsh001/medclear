@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_audit_detail.html" import audit_detail %}
+
+{% block title %}Record{{ case.record_id }} | School Review{% endblock %}
+
+{% block content %}
+<section class="case-banner school-theme">
+    <div>
+        <a class="back-link" href="{{ url_for('school_dashboard') }}">← Review Console</a>
+        <div class="eyebrow">University Case Review</div>
+        <h1>Record{{ case.record_id }}</h1>
+        <p class="hero-copy">AI evidence and human decision workspace.</p>
+    </div>
+    <div class="review-decision-box">
+        <span class="outcome-label">School decision</span>
+        <strong>{{ case.school_review_label }}</strong>
+        {% if case.school_reviewed_at %}<small>Updated {{ case.school_reviewed_at }}</small>{% endif %}
+    </div>
+</section>
+
+<section class="student-summary-grid">
+    <article class="panel compact-panel">
+        <span class="summary-label">Workflow</span>
+        <strong>{{ case.status_label }}</strong>
+    </article>
+    <article class="panel compact-panel">
+        <span class="summary-label">Profile detection</span>
+        <strong>{{ case.profile_detection_status | replace("_", " ") | title }}</strong>
+    </article>
+    <article class="panel compact-panel">
+        <span class="summary-label">Detected age</span>
+        <strong>{{ case.age if case.age is not none else "Not available" }}</strong>
+    </article>
+    <article class="panel compact-panel">
+        <span class="summary-label">Evidence set</span>
+        <strong>{{ "Initial + follow-up" if case.has_supplement_upload else ("Initial record" if case.has_initial_upload else "Not submitted") }}</strong>
+    </article>
+</section>
+
+{% if active_result %}
+<section class="panel decision-panel">
+    <div>
+        <span class="panel-kicker">Human-in-the-loop decision</span>
+        <h2>Confirm the case outcome</h2>
+        <p>AI findings support the review; university staff retain the final decision.</p>
+    </div>
+    <form action="{{ url_for('school_decision', record_id=case.record_id) }}" method="post" class="decision-actions">
+        <button class="button button-outline" type="submit" name="decision" value="action_required">Request Follow-up</button>
+        <button class="button button-primary" type="submit" name="decision" value="approved">Approve Clearance</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">Stage 1</span><h2>Initial audit</h2></div>
+        {% if initial_result %}<span class="status-chip">Live AI result</span>{% endif %}
+    </div>
+    {{ audit_detail(initial_result, false) }}
+</section>
+
+{% if final_result or case.has_supplement_upload %}
+<section class="panel">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">Stage 2</span><h2>Final reconciliation</h2></div>
+        {% if final_result %}<span class="status-chip">Live AI result</span>{% endif %}
+    </div>
+    {{ audit_detail(final_result, true) }}
+</section>
+{% endif %}
+{% endblock %}

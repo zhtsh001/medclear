@@ -1,16 +1,12 @@
-.DS_Store
 .env
-.env.*
-!.env.example
-.venv/
+data/private/
+data/demo_cases.json
+runtime/
 __pycache__/
 *.py[cod]
-*.pdf
-*.PDF
-*.eml
-*.log
-Immunization_Records/
-data/
-*_Result.json
-*_Final_Audit.json
-.vscode/
+
+# New uploads and audit outputs are runtime data, not source code.
+Immunization_Records/Record*.pdf
+Immunization_Records/Supplementary_Materials*.pdf
+IIT_Record*_Result.json
+IIT_Record*_Final_Audit.json

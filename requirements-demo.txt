@@ -1,0 +1,8 @@
+google-genai
+Flask
+cryptography
+pypdf
+PyMuPDF
+pytesseract
+Pillow
+python-dotenv

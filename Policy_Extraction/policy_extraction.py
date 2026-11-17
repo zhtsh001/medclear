@@ -4,10 +4,11 @@ import json
 import os
 from pathlib import Path
 
-def _client():
-    api_key = os.environ.get("GEMINI_API_KEY")
+
+def _get_client():
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("Set GEMINI_API_KEY before running an audit.")
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     return genai.Client(api_key=api_key)
 
 extract_vaccine_requirements_schema = {
@@ -47,7 +48,8 @@ config = types.GenerateContentConfig(
 
 def run_policy_extraction():
     try:
-        with open("IIT_policy.txt", "r", encoding="utf-8") as f:
+        policy_path = Path(__file__).with_name("IIT_policy.txt")
+        with policy_path.open("r", encoding="utf-8") as f:
             policy_text = f.read()
     except FileNotFoundError:
         print("Error: IIT_policy.txt was not found in the directory.")
@@ -57,8 +59,8 @@ def run_policy_extraction():
 
     prompt = f"Analyze the following university vaccine policy and extract the requirements:\n\n{policy_text}"
 
-    response = _client().models.generate_content(
-        model=os.environ.get("GEMINI_MODEL", "gemini-3.1-pro-preview"),
+    response = _get_client().models.generate_content(
+        model="gemini-3.1-pro-preview",
         contents=prompt,
         config=config,
     )
@@ -68,7 +70,7 @@ def run_policy_extraction():
     if first_part.function_call:
         extracted_data = first_part.function_call.args
 
-        output_filename = Path(__file__).with_name("IIT_vaccine_policy.json")
+        output_filename = "IIT_vaccine_policy.json"
         with open(output_filename, "w", encoding="utf-8") as json_file:
             json.dump(extracted_data, json_file, indent=4)
 

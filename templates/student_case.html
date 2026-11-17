@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Record{{ case.record_id }} | Student Portal{% endblock %}
+
+{% block content %}
+<section class="case-banner student-theme">
+    <div>
+        <a class="back-link" href="{{ url_for('student_home') }}">← Student Portal</a>
+        <div class="eyebrow">Your Case</div>
+        <h1>Record{{ case.record_id }}</h1>
+        <p class="hero-copy">Keep this number to return to your case.</p>
+    </div>
+    <div class="student-outcome">
+        {% if case.school_review_status == "approved" %}
+            <span class="outcome-label">School decision</span>
+            <strong class="status-good">Cleared</strong>
+            <small>No further action is required.</small>
+        {% elif case.school_review_status == "action_required" %}
+            <span class="outcome-label">School decision</span>
+            <strong class="status-bad">Action required</strong>
+            <small>Please review the requested items below.</small>
+        {% elif active_result %}
+            <span class="outcome-label">Current status</span>
+            <strong>School review pending</strong>
+            <small>Your AI review is complete.</small>
+        {% else %}
+            <span class="outcome-label">Current status</span>
+            <strong>{{ case.status_label }}</strong>
+            <small>Complete the next step below.</small>
+        {% endif %}
+    </div>
+</section>
+
+<section class="progress-rail">
+    <div class="{{ 'complete' if case.has_initial_upload else 'current' }}"><span>1</span>Initial record</div>
+    <div class="{{ 'complete' if case.has_initial_result else ('current' if case.has_initial_upload else '') }}"><span>2</span>AI review</div>
+    <div class="{{ 'complete' if case.has_supplement_upload else ('current' if case.school_review_status == 'action_required' else '') }}"><span>3</span>Follow-up</div>
+    <div class="{{ 'complete' if case.school_review_status == 'approved' else '' }}"><span>4</span>School clearance</div>
+</section>
+
+{% if not case.has_initial_upload %}
+<section class="panel primary-task">
+    <div>
+        <span class="panel-kicker">Next step</span>
+        <h2>Upload your immunization record</h2>
+        <p>The system will identify a labeled birth date locally, calculate age, and begin the policy review.</p>
+    </div>
+    <form action="{{ url_for('upload_initial', record_id=case.record_id) }}" method="post" enctype="multipart/form-data" class="stack-form upload-box">
+        <label for="initial_pdf">Immunization record PDF</label>
+        <input id="initial_pdf" name="initial_pdf" type="file" accept="application/pdf" required>
+        <button type="submit" class="button button-primary">Upload and Review</button>
+    </form>
+</section>
+{% elif case.profile_detection_status == "failed" %}
+<section class="panel alert-panel">
+    <span class="panel-kicker">Unable to continue</span>
+    <h2>无法从文档识别出生日期</h2>
+    <p>Please start a new case with an official record that contains a clearly labeled date of birth.</p>
+    <a class="button" href="{{ url_for('student_home') }}">Return to Student Portal</a>
+</section>
+{% else %}
+<section class="student-summary-grid">
+    <article class="panel compact-panel">
+        <span class="summary-label">Profile detection / 识别状态</span>
+        <strong class="{{ 'status-good' if case.profile_detection_status == 'verified' else '' }}">
+            {{ "Success / 成功" if case.profile_detection_status == "verified" else "Processing / 识别中" }}
+        </strong>
+    </article>
+    <article class="panel compact-panel">
+        <span class="summary-label">Detected age / 识别年龄</span>
+        <strong>{{ case.age if case.age is not none else "Not available" }}</strong>
+    </article>
+    <article class="panel compact-panel">
+        <span class="summary-label">University review</span>
+        <strong>{{ case.school_review_label }}</strong>
+    </article>
+</section>
+{% endif %}
+
+{% if active_result and case.school_review_status != "approved" %}
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <span class="panel-kicker">Your action plan</span>
+            <h2>{{ "Items to resolve" if active_result.issues else "No missing items found" }}</h2>
+        </div>
+        <span class="status-chip {{ 'status-chip-good' if active_result.is_compliant else 'status-chip-bad' }}">
+            {{ "AI check passed" if active_result.is_compliant else "Follow-up recommended" }}
+        </span>
+    </div>
+
+    {% if active_result.issues %}
+        <div class="issue-list">
+            {% for issue in active_result.issues %}
+            <article class="issue-card">
+                <span class="issue-index">{{ "%02d" | format(loop.index) }}</span>
+                <div>
+                    <h3>{{ issue.vaccine }}</h3>
+                    <p>{{ issue.reason }}</p>
+                    <strong>What to do</strong>
+                    <p>{{ issue.remedy }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Your documents appear complete. The school team will make the final decision.</p>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if case.has_initial_result and case.school_review_status != "approved" %}
+<section class="panel primary-task">
+    <div>
+        <span class="panel-kicker">Submit new evidence</span>
+        <h2>Upload a vaccination receipt or updated lab result</h2>
+        <p>Use this after completing one or more requested actions.</p>
+    </div>
+    <form action="{{ url_for('upload_supplement', record_id=case.record_id) }}" method="post" enctype="multipart/form-data" class="stack-form upload-box">
+        <label for="supplement_pdf">Follow-up PDF</label>
+        <input id="supplement_pdf" name="supplement_pdf" type="file" accept="application/pdf" required>
+        <button type="submit" class="button button-primary">Submit Follow-up</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

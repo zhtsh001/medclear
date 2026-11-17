@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}MedClear | Role Select{% endblock %}
+
+{% block content %}
+<section class="hero-card landing-hero">
+    <div>
+        <div class="eyebrow">Grainger Prize Demo</div>
+        <h1>One review workflow.<br>Two focused experiences.</h1>
+        <p class="hero-copy">
+            MedClear turns immunization paperwork into a clear student action plan and a
+            review-ready decision for the university health team.
+        </p>
+    </div>
+    <div class="demo-badge">
+        <span>Demo Mode</span>
+        <strong>Human-reviewed AI</strong>
+        <small>No production login in this build</small>
+    </div>
+</section>
+
+<section class="role-grid">
+    <a class="role-card role-student" href="{{ url_for('student_home') }}">
+        <span class="role-number">01</span>
+        <div class="eyebrow">For Students</div>
+        <h2>Submit records.<br>Know what comes next.</h2>
+        <p>Upload documents, follow the requested actions, and track your clearance status.</p>
+        <span class="role-link">Enter Student Portal <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="role-card role-school" href="{{ url_for('school_dashboard') }}">
+        <span class="role-number">02</span>
+        <div class="eyebrow">For University Staff</div>
+        <h2>Review exceptions.<br>Make the final call.</h2>
+        <p>Monitor the case queue, inspect AI evidence, and approve or request follow-up.</p>
+        <span class="role-link">Open Review Console <span aria-hidden="true">→</span></span>
+    </a>
+</section>
+
+<section class="workflow-strip">
+    <div><strong>1</strong><span>Student submits</span></div>
+    <div><strong>2</strong><span>Agents extract and audit</span></div>
+    <div><strong>3</strong><span>School reviews exceptions</span></div>
+    <div><strong>4</strong><span>Student receives a clear outcome</span></div>
+</section>
+{% endblock %}

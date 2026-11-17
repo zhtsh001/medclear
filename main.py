@@ -1,14 +1,15 @@
-import os
 from google import genai
 from google.genai import types
 import pathlib
 import json
+import os
 from datetime import datetime
 
-def _client():
-    api_key = os.environ.get("GEMINI_API_KEY")
+
+def _get_client():
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("Set GEMINI_API_KEY before running an audit.")
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     return genai.Client(api_key=api_key)
 
 
@@ -57,7 +58,10 @@ def audit_student_record(pdf_path, policy_json_path, student_age):
 
     AUXILIARY INFO:
     - Current System Date: {current_date}
-    - Student Age: {student_age} years old.
+    - Locally Calculated Student Age: {student_age} years old.
+    - Age was calculated locally from an explicitly labeled DOB field.
+      Do not infer or replace age using vaccination dates or other clues.
+    - PRIVACY: Do not include the date of birth or any personal identifier in the output JSON.
 
     CONTEXT (University Vaccine Policy):
     {policy_context}
@@ -86,8 +90,8 @@ def audit_student_record(pdf_path, policy_json_path, student_age):
 
     print(f"🚀 Analyzing {record_name} (Age: {student_age}) | System Date: {current_date}")
 
-    response = _client().models.generate_content(
-        model=os.environ.get("GEMINI_MODEL", "gemini-3.1-pro-preview"),
+    response = _get_client().models.generate_content(
+        model="gemini-3.1-pro-preview",
         contents=[
             types.Part.from_bytes(data=file_path.read_bytes(), mime_type='application/pdf'),
             prompt
@@ -109,15 +113,11 @@ def audit_student_record(pdf_path, policy_json_path, student_age):
         return result
     except Exception as e:
         print(f"Error parsing response: {e}")
-        print(response.text)
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description="Audit an authorized PDF against a supplied policy.")
-    parser.add_argument("--pdf", required=True)
-    parser.add_argument("--policy", required=True)
-    parser.add_argument("--age", required=True, type=int)
-    args = parser.parse_args()
-    audit_student_record(args.pdf, args.policy, args.age)
-
+    audit_student_record(
+        pdf_path="Immunization_Records/Record4.pdf",
+        policy_json_path="Policy_Extraction/IIT_vaccine_policy.json",
+        student_age=32,
+    )

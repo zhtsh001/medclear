@@ -1,39 +1,61 @@
-# MedClear
+# MedClear - Vaccine Compliance Audit Demo
 
-Experimental Python code for extracting university immunization policies and reviewing user-supplied PDFs with Google's Gemini API. This is a research prototype, not medical advice, a diagnostic tool, or an authoritative university compliance decision.
+MedClear is a student-built local prototype that reviews a student's immunization PDF, presents the key compliance result, accepts supplementary vaccination evidence, and performs a final reconciliation review.
 
-## Privacy-first public source
+## Local Demo Flow
 
-This public repository starts from a clean code snapshot. It does not include patient records, vaccination PDFs, audit outputs, case registries, credentials, or the previous private repository's commit history. Do not upload real medical data to GitHub.
+1. Create a pseudonymous `RecordN` case.
+2. Upload the initial PDF.
+3. The local Student Profile Agent reads an explicitly labeled DOB and Python calculates age.
+4. If DOB cannot be identified, the audit stops. Age is never guessed from vaccine dates.
+5. The initial Gemini audit runs against the IIT policy.
+6. Upload supplementary evidence when needed and run the final audit.
 
-The bundled university policy files are historical development inputs, not a statement of current requirements. Verify the applicable rules independently before using this prototype. Model outputs and inferred dates require qualified human review.
+The UI shows only profile detection status and detected age. DOB is not displayed and is stored only in an encrypted, Git-ignored local store.
+
+## Main Components
+
+- `app.py`: local Flask workflow and upload handling.
+- `services/student_profile_extractor.py`: local PDF text/OCR DOB extraction and age calculation.
+- `services/private_profile_store.py`: encrypted local DOB storage.
+- `services/case_registry.py`: pseudonymous case metadata in `data/demo_cases.json`.
+- `services/audit_bridge.py`: strict bridge to the existing audits; no sample fallback.
+- `main.py`: initial Gemini compliance audit.
+- `re_audit.py`: final multi-document reconciliation.
+- `Policy_Extraction/policy_extraction.py`: policy-to-JSON extraction.
+
+See `DEMO_ARCHITECTURE.md` for the complete flow, privacy boundaries, and failure rules.
 
 ## Setup
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-export GEMINI_API_KEY='your-own-key'
+```bash
+python3 -m pip install -r requirements-demo.txt
+cp .env.example .env
+python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-`GEMINI_MODEL` optionally overrides the model name. Provider access, model availability, pricing and data processing terms must be checked for your account. This code sends supplied PDFs and policy text to Google's API; only use documents you are authorized to process and after reviewing the provider's privacy terms.
+Configure these values in `.env`:
 
-## Command-line usage
-
-Supply your own authorized documents outside the repository, and run from a private working directory because audit results are written into the current directory:
-
-```sh
-python /path/to/medclear/main.py --pdf /private/path/input.pdf --policy /path/to/policy.json --age 25
-python /path/to/medclear/re_audit.py --original /private/path/input.pdf --supplement /private/path/supplement.pdf --policy /path/to/policy.json --age 25
+```dotenv
+GEMINI_API_KEY=replace_with_a_new_key
+MEDCLEAR_PROFILE_KEY=replace_with_the_generated_fernet_key
+FLASK_SECRET_KEY=replace_with_a_random_secret
 ```
 
-The age above is a fictional command example, not a bundled patient case. Policy extraction is available through `python Policy_Extraction/policy_extraction.py`; its paths resolve relative to the script instead of a developer's home directory.
+Install Tesseract locally if scanned PDFs need OCR, then start the app:
 
-The `demo-ui-flow` branch preserves the local Flask demo's source. It begins with an empty case registry and no sample medical reports. It is a local prototype without production authentication or a privacy/compliance hardening review; do not expose it to the Internet. Removed sample reports cannot be used as fallbacks.
+```bash
+python3 app.py
+```
 
-## 中文说明
+Open `http://127.0.0.1:5000`.
 
-本仓库仅公开净化后的实验代码，不包含医疗 PDF、接种记录、审查结果、案例登记数据、API 密钥或旧私有仓库的提交历史。密钥通过 `GEMINI_API_KEY` 环境变量提供，真实资料和生成结果请保存在私有位置。
+Never commit `.env`, uploaded medical documents, generated audit results, or the encrypted private profile store. Any Gemini key previously committed should be revoked in Google Cloud and replaced, because removing it from the current source does not invalidate the leaked credential or erase Git history.
 
-程序会将你提供的文件提交给 Google Gemini API。请先确认有权处理相关资料并了解服务商的数据政策。它不是医疗建议，也不能替代学校或专业人员的审核；内置政策仅为历史开发输入。`demo-ui-flow` 分支保留本地演示页面代码，不应直接部署到公网。
+## Contribute
+
+Start by opening an issue describing the task you want to work on. Good first contributions include fictional PDF fixtures, upload recovery tests, clearer setup instructions, and usability feedback on the review workflow. Use fictional data only and never include medical records, personal identifiers, or secrets in issues or pull requests. MedClear is a prototype and is not an official Illinois Tech service.
+
+## License
+
+MedClear code is available under the [MIT License](LICENSE). This license does not grant rights to third-party policy materials.
