@@ -58,4 +58,4 @@ Start by opening an issue describing the task you want to work on. Good first co
 
 ## License
 
-MedClear code is available under the [MIT License](LICENSE). This license does not grant rights to third-party policy materials.
+MedClear project-authored code is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Third-party materials, including policy materials and dependencies, retain their respective licenses and are not relicensed here.
